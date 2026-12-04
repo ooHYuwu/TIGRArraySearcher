@@ -1,0 +1,11 @@
+{
+  "member_score_gate_enabled": false,
+  "member_agreement_threshold": 0.0,
+  "one_pass": true,
+  "recalculate_remaining_context_for_audit": true,
+  "minimum_array_members": 4,
+  "minimum_spacer_distinct": 3,
+  "at_least_one_neighbor_pair_gap": 100,
+  "subarray_gap": 800,
+  "parent_array_priority_is_not_post_filter_quality": true
+}

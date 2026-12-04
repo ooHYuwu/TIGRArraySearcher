@@ -1,0 +1,1 @@
+"""Dual-repeat array detection."""

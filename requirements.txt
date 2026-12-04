@@ -1,0 +1,5 @@
+# CLI dependencies. DR-only: python -m pip install -c requirements.txt numpy
+# Optional native build: CPython headers, C compiler and setuptools (see README.md).
+numpy==2.5.4
+ViennaRNA==2.7.2
+pyrodigal==3.7.1

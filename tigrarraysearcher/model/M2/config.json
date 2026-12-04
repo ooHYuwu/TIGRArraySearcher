@@ -1,0 +1,9 @@
+{
+  "whole_models_only": true,
+  "minimum_array_members": 4,
+  "minimum_spacer_distinct": 3,
+  "local_support_gap": 800,
+  "minimum_local_members": 1,
+  "split_local_arrays": false,
+  "minimum_agreement_score": 0.3
+}

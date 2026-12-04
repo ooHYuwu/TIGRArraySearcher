@@ -1,0 +1,15 @@
+{
+  "version": "0.6.1",
+  "stem": "Four-model train-only refit; stem candidate rules retained.",
+  "dual": "Initial four-seed pool; local three-seed expansion; anchors and alternatives compete using the same local model and train-only gate.",
+  "resolver": "resolver.py",
+  "main_output": "one flat annotation set",
+  "minimum_units": 4,
+  "inference_reference_inputs": false,
+  "repairs": {
+    "dual_module": "model/M4/selection.py"
+  },
+  "sequence_postprocess": "sequence_postprocess.py",
+  "sequence_refinement_scope": "DNA-only ordinary-repeat competition; retained boundaries, member spans and strand are unchanged",
+  "model_freeze": "TIGRSafari_20261127"
+}
