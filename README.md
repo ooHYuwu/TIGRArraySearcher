@@ -22,38 +22,42 @@ Pass plain or gzip-compressed FASTA. To supply central CDS coordinates, add `--c
 
 ## Newly annotated arrays
 
-The [GenBank windows](example/new_arrays.gb) and [array FASTA](example/new_arrays.fa) contain the predictions from the previously unannotated TIGRSafari application set. The 4,366 windows with calls contain 6,333 predicted arrays. Individual arrays are classified as DR (2,016), SL (4,160) or mixed (157).
+The [gzip-compressed GenBank windows](example/new_arrays.gb.gz) and [array FASTA](example/new_arrays.fa) contain the predictions from the previously unannotated TIGRSafari application set. The 4,366 windows with calls contain 6,333 predicted arrays. Individual arrays are classified as DR (2,016), SL (4,160) or mixed (157).
 
 Each GenBank record contains the original DNA orientation and one `CENTRAL` feature. The window includes the central CDS and up to 1,000 bp of available sequence on each side. It extends farther on either side when needed to include every predicted array on that record. The LOCUS name ends in `|offset`, the number of bases removed from the original window's left end. Adding this offset to a local position gives its position on the original TIGRSafari record.
 
-Each FASTA record contains one complete predicted array, including gaps between its units. Its sequence follows the predicted strand. The FASTA ID matches the array ID in the companion data tables. In the header, `locus` matches the GenBank LOCUS, `start_1based` and `end_1based` are inclusive coordinates on that cropped record, and `source_start_1based` and `source_end_1based` are inclusive coordinates on the original window. Coordinates ascend on both strands. To recover a minus-strand sequence, reverse-complement the indicated interval.
+Each FASTA record contains one complete predicted array, including gaps between its units. Its sequence follows the predicted strand. Use `identifier_map.tsv` in `Reproduction.zip` to match FASTA IDs to the short array IDs in the study workbooks. In the header, `locus` matches the GenBank LOCUS, `start_1based` and `end_1based` are inclusive coordinates on that cropped record, and `source_start_1based` and `source_end_1based` are inclusive coordinates on the original window. Coordinates ascend on both strands. To recover a minus-strand sequence, reverse-complement the indicated interval.
 
 To convert the example GenBank records into scanner inputs, run:
 
 ```sh
-python tools/prepare_tigrsafari_input.py example/new_arrays.gb example_inputs
+python tools/prepare_tigrsafari_input.py example/new_arrays.gb.gz example_inputs
 python -m tigrarraysearcher --fasta example_inputs/windows.fna --cds example_inputs/central.tsv --out example_calls
 ```
 
-The published predictions were made on the full source windows. The cropped records provide the sequence context for inspecting those calls. The companion archive `TIGR-AS_public_data_0.6.1.zip` documents the study partitions and the original prediction coordinates.
+The published predictions were made on the full source windows. The cropped records provide the sequence context for inspecting those calls. The [Figshare study data](https://doi.org/10.6084/m9.figshare.35309962.v1) document the study partitions and original prediction coordinates. Download the four files together. Extract `Evidence.zip` so that the `Evidence/` folder sits beside `Supplementary Data.xlsx`. Extract `Reproduction.zip` into a sibling folder named `Reproduction/`.
 
 ## Source layout
 
-| Directory | Contents |
-|---|---|
-| [example](example/) | GenBank windows and their predicted array sequences |
-| [test](test/) | Ten-window FASTA, expected per-window counts, regression tests and input regeneration script |
-| [tigrarraysearcher](tigrarraysearcher/) | Command-line entry point, shared sequence handling, conflict resolution and output |
-| [DR](tigrarraysearcher/DR/) and [SL](tigrarraysearcher/SL/) | Architecture-specific detection and assembly |
-| [M1](tigrarraysearcher/model/M1/) | SL array scoring and selection |
-| [M2](tigrarraysearcher/model/M2/) | Initial DR array scoring and selection |
-| [M3](tigrarraysearcher/model/M3/) | DR unit-level scoring |
-| [M4](tigrarraysearcher/model/M4/) | Selection of local DR alternatives |
-| [tools](tools/) | TIGRSafari input conversion, optional native build, WebLogo reports and Excel export |
+
+| Directory                                                   | Contents                                                                                     |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [example](example/)                                         | GenBank windows and their predicted array sequences                                          |
+| [test](test/)                                               | Ten-window FASTA, expected per-window counts, regression tests and input regeneration script |
+| [training](training/README.md)                              | Numerical fitting code and instructions for reproducing the M1–M4 fits and held-out scores  |
+| [tigrarraysearcher](tigrarraysearcher/)                     | Command-line entry point, shared sequence handling, conflict resolution and output           |
+| [DR](tigrarraysearcher/DR/) and [SL](tigrarraysearcher/SL/) | Architecture-specific detection and assembly                                                 |
+| [M1](tigrarraysearcher/model/M1/)                           | SL array scoring and selection                                                               |
+| [M2](tigrarraysearcher/model/M2/)                           | Initial DR array scoring and selection                                                       |
+| [M3](tigrarraysearcher/model/M3/)                           | DR unit-level scoring                                                                        |
+| [M4](tigrarraysearcher/model/M4/)                           | Selection of local DR alternatives                                                           |
+| [tools](tools/)                                             | TIGRSafari input conversion, optional native build, WebLogo reports and Excel export         |
 
 To follow a prediction in the source, start with [runtime.py](tigrarraysearcher/runtime.py). The SL branch builds candidates in [SL/engine.py](tigrarraysearcher/SL/engine.py) and passes them to M1. The DR branch assembles candidates in [DR/terminal_completion.py](tigrarraysearcher/DR/terminal_completion.py), applies M2 and M3, then evaluates local alternatives with M4. The two branches meet in [resolver.py](tigrarraysearcher/resolver.py). [annotations.py](tigrarraysearcher/annotations.py) writes the selected arrays and their coordinates.
 
-Each model directory contains its implementation and frozen `parameters.json`. To run the offline tests from the repository root:
+Each model directory contains its implementation and frozen `parameters.json`. These parameters travel with the software, so predictions run offline. To refit a model or reproduce the paper's held-out scores, download the [TIGR-AS training data](https://huggingface.co/datasets/ooHYuwu/tigr-as_training), keep the `TIGR-AS_training_data_0.6.1/` directory intact, and follow the [training instructions](training/README.md).
+
+Run the offline tests from the repository root:
 
 ```sh
 python -m unittest discover -s test -v
@@ -65,12 +69,13 @@ The ten-window regression expects 6 DR and 7 SL arrays, comprising 217 units. [E
 
 See [OUTPUT_SCHEMA.md](OUTPUT_SCHEMA.md) for the field dictionary, table joins, strand and coordinate conventions, and a worked negative-strand example.
 
-| Files | Contents |
-|---|---|
-| `arrays.tsv`, `units.tsv` | Array and unit coordinates, 1-based inclusive |
-| `parts.tsv`, `arrays.jsonl` | Role coordinates and structured annotations, 0-based with an exclusive end |
-| `records.tsv`, `arrays.fna`, `units.fna` | Per-record counts, including zero calls, and annotated sequences |
-| `run.json`, `audit/` | Run settings, dependency versions, backend provenance and candidate decisions |
+
+| Files                                    | Contents                                                                      |
+| ---------------------------------------- | ----------------------------------------------------------------------------- |
+| `arrays.tsv`, `units.tsv`                | Array and unit coordinates, 1-based inclusive                                 |
+| `parts.tsv`, `arrays.jsonl`              | Role coordinates and structured annotations, 0-based with an exclusive end    |
+| `records.tsv`, `arrays.fna`, `units.fna` | Per-record counts, including zero calls, and annotated sequences              |
+| `run.json`, `audit/`                     | Run settings, dependency versions, backend provenance and candidate decisions |
 
 Export BED/GFF3 tracks with `python -m tigrarraysearcher.export_tracks --arrays calls/arrays.jsonl --out tracks`. For SL pairing and coding-overlap evidence, run `python -m tigrarraysearcher.SL.postprocess_evidence --fasta test/test.fa --arrays calls/arrays.jsonl --out sl_evidence.tsv`.
 
