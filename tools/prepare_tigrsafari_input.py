@@ -1,12 +1,14 @@
 """Prepare TIGR-AS FASTA and central-CDS inputs from a TIGRSafari GenBank file."""
 import argparse
+import gzip
 import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 
 def read_loci(path):
-    with path.open("rb") as handle:
+    opener = gzip.open if str(path).lower().endswith(".gz") else open
+    with opener(path, "rb") as handle:
         lines = []
         for line in handle:
             if line.rstrip() != b"//":
@@ -71,7 +73,7 @@ def convert(source, destination, selected=()):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("genbank", type=Path, help="GenBank file produced by the TIGRSafari split")
+    p.add_argument("genbank", type=Path, help="Plain or gzip-compressed TIGRSafari GenBank file")
     p.add_argument("outdir", type=Path, help="New directory for windows.fna and central.tsv")
     p.add_argument("--locus", action="append", default=[], metavar="LOCUS_ID", help="Export only this LOCUS name; repeat for more loci")
     args = p.parse_args()
