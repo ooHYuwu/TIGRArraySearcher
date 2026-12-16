@@ -40,7 +40,7 @@ The [bundled GenBank windows](example/new_arrays.gb.gz) are gzip-compressed. `to
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | Input record → arrays                      | `(source_file, fasta_id)`. A FASTA ID can recur in different input files with different DNA.     |
 | Array → units, JSONL object or array FASTA | `array_id`, an opaque `TIGR_…` identifier derived from the input identity and selected geometry |
-| Unit → parts or unit FASTA                 | `unit_id`, e.g. `TIGR_14e7ddca1ab19097|unit=001`                                                 |
+| Unit → parts or unit FASTA                 | `unit_id`, e.g. `TIGR_14e7ddca1ab19097\|unit=001`                                                 |
 
 `unit_index` starts at 1 and follows the order of `units[]` in that array's JSON object. The order can differ by architecture and strand. Sort explicitly by genomic start for a genome browser, or by distance along the selected strand for a strand-oriented display. Within a unit, `parts.tsv` rows are sorted by input coordinates.
 
