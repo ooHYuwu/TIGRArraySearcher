@@ -35,7 +35,7 @@ python tools/prepare_tigrsafari_input.py example/new_arrays.gb.gz example_inputs
 python -m tigrarraysearcher --fasta example_inputs/windows.fna --cds example_inputs/central.tsv --out example_calls
 ```
 
-The published predictions were made on the full source windows. The cropped records provide the sequence context for inspecting those calls. The [Figshare study data](https://doi.org/10.6084/m9.figshare.35309962.v1) document the study partitions and original prediction coordinates. Download the four files together. Extract `Evidence.zip` so that the `Evidence/` folder sits beside `Supplementary Data.xlsx`. Extract `Reproduction.zip` into a sibling folder named `Reproduction/`.
+The published predictions were made on the full source windows. The cropped records provide the sequence context for inspecting those calls. The [Figshare study data](https://doi.org/10.6084/m9.figshare.35309962) document the study partitions and original prediction coordinates. Download the four files together. Extract `Evidence.zip` so that the `Evidence/` folder sits beside `Supplementary Data.xlsx`. Extract `Reproduction.zip` into a sibling folder named `Reproduction/`.
 
 ## Source layout
 
