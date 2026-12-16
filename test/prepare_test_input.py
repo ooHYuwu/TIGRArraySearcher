@@ -12,7 +12,7 @@ from prepare_tigrsafari_input import read_loci
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("genbank", type=Path, help="uncompressed TIGRSafari GenBank file")
+    parser.add_argument("genbank", type=Path, help="Plain or gzip-compressed TIGRSafari GenBank file")
     parser.add_argument("--out", type=Path, default=TEST / "test.fa")
     args = parser.parse_args()
     with (TEST / "expected.tsv").open(encoding="utf-8", newline="") as handle:

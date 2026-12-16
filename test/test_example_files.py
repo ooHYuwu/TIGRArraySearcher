@@ -1,7 +1,9 @@
 """Check the released GenBank windows and their strand-oriented array FASTA."""
+import gzip
 import unittest
 from collections import defaultdict
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from tools.prepare_tigrsafari_input import read_loci
 
@@ -11,6 +13,19 @@ COMPLEMENT = bytes.maketrans(b"ACGTRYSWKMBDHVN", b"TGCAYRSWMKVHDBN")
 
 
 class ExampleFilesTest(unittest.TestCase):
+    def test_genbank_plain_and_gzip(self):
+        record = (b"LOCUS       example 8 bp\n"
+                  b"     CENTRAL         complement(2..6)\n"
+                  b"ORIGIN\n        1 acgtrymk\n//\n")
+        with TemporaryDirectory() as folder:
+            plain = Path(folder) / "input.gb"
+            zipped = Path(folder) / "input.gb.gz"
+            plain.write_bytes(record)
+            zipped.write_bytes(gzip.compress(record))
+            expected = [("example", b"ACGTRYMK", 2, 6, "-")]
+            self.assertEqual(list(read_loci(plain)), expected)
+            self.assertEqual(list(read_loci(zipped)), expected)
+
     def test_array_spans_match_windows(self):
         # Index FASTA headers and byte positions so sequence memory stays bounded
         # by one window and its array, regardless of the order of the two files.
@@ -30,7 +45,7 @@ class ExampleFilesTest(unittest.TestCase):
 
             self.assertEqual(len(ids), 6333)
             source_loci = set()
-            for locus, dna, _, _, _ in read_loci(EXAMPLE / "new_arrays.gb"):
+            for locus, dna, _, _, _ in read_loci(EXAMPLE / "new_arrays.gb.gz"):
                 source, separator, suffix = locus.rpartition("|")
                 self.assertTrue(source and separator and suffix.isdecimal(), locus)
                 self.assertNotIn(source, source_loci, locus)
