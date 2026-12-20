@@ -79,15 +79,18 @@ See [OUTPUT_SCHEMA.md](OUTPUT_SCHEMA.md) for the field dictionary, table joins, 
 
 Export BED/GFF3 tracks with `python -m tigrarraysearcher.export_tracks --arrays calls/arrays.jsonl --out tracks`. For SL pairing and coding-overlap evidence, run `python -m tigrarraysearcher.SL.postprocess_evidence --fasta test/test.fa --arrays calls/arrays.jsonl --out sl_evidence.tsv`.
 
-## WebLogo report and Excel workbook
+## Sequence reports and Excel workbook
 
-After a scan, pass its output directory to either reporting tool. Install only the dependencies for the reports you use.
+After a scan, pass its output directory to any reporting tool. `review_report.py` uses the Python standard library alone. Install only the dependencies for the other reports you use.
 
 ```sh
+python tools/review_report.py --input calls --out review_report
 python -m pip install weblogo==3.9.0 openpyxl==3.1.5
 python tools/weblogo_report.py --input calls --out logo_report
 python tools/export_excel.py --input calls --out results.xlsx
 ```
+
+Open `review_report/index.html` in a browser to inspect arrays one by one. Each card displays the member units in strand orientation with role-colored segments aligned above a vector sequence logo, and lets you filter calls or export review notes as TSV. Add `--cds central.tsv` to include central CDS context. [Interactive review script](tools/review_report.py)
 
 Choose a new or empty logo directory and open `logo_report/index.html` in a browser. Each plot summarizes the units from one predicted array in strand orientation. Mixed arrays have separate DR and SL plots. Units are aligned by their annotated parts so a length difference in one spacer does not shift the next box. Each position shows how many units contributed an A, C, G or T. The report includes browser-readable SVG and native WebLogo EPS graphics. [WebLogo report script](tools/weblogo_report.py)
 
